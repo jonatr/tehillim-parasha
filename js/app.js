@@ -1,6 +1,7 @@
 import { heb } from "./hebrew.js";
 import { getText, getMidrashLinks, sefariaPageUrl } from "./sefaria.js";
 import { linkVerses } from "./midrash-match.js";
+import { getCalendar, hebrewDate, gregorianDate, todayISO, hebrewDay } from "./calendar.js";
 
 // ---------- עזרים ----------
 function h(tag, attrs = {}, ...children) {
@@ -102,11 +103,47 @@ async function printCards(cards, title) {
   setTimeout(cleanup, 500); // גיבוי לדפדפנים שלא שולחים afterprint
 }
 
+// ---------- לוח שנה ----------
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
+
+async function defaultItem(page, items) {
+  const cal = await withTimeout(getCalendar(), 3000);
+  if (!cal) return null;
+  if (page === "parasha" && cal.parasha) return (items.find((i) => i.order === cal.parasha.order) || {}).name;
+  if (page === "moed" && cal.moed) return cal.moed.name;
+  return null;
+}
+
+function renderToday() {
+  const box = document.getElementById("today");
+  if (!box) return;
+  const now = new Date();
+  const hd = hebrewDay(now); // התאריך העברי מתחלף בשקיעה, הלועזי בחצות
+  box.replaceChildren(h("span", { class: "today-date" },
+    h("strong", {}, hebrewDate(hd.date)), hd.afterSunset ? " (אחרי השקיעה)" : "", " · ", gregorianDate(now)));
+  Promise.all([getCalendar(), loadData("parashot")]).then(([{ parasha, moed }, pdata]) => {
+    const parts = [];
+    const pItem = parasha && pdata.items.find((i) => i.order === parasha.order);
+    if (pItem) {
+      parts.push(h("span", {}, "השבת הקרובה: ",
+        h("a", { href: link("parasha", pItem.name) }, parasha.full)));
+    }
+    if (moed) {
+      const d = new Date(moed.date + "T12:00:00");
+      const when = moed.date === todayISO(hd.date) ? "היום" : hebrewDate(d, false);
+      const links = moed.names.flatMap((n, i) => [i ? " / " : null, h("a", { href: link("moed", n) }, n)]);
+      parts.push(h("span", {}, "המועד הקרוב: ", ...links, ` (${when})`));
+    }
+    if (parts.length) box.append(h("span", { class: "today-cal" }, ...parts.flatMap((x, i) => (i ? [" · ", x] : [x]))));
+  });
+}
+
 // ---------- דף פרשות / מועדים ----------
 async function renderList(page, itemName, tradName, targetIdx) {
   const cfg = PAGES[page];
   const data = await loadData(cfg.kind);
   const items = data.items;
+  if (!itemName) itemName = await defaultItem(page, items); // ברירת מחדל: הפרשה / המועד הקרובים
   const idx = Math.max(0, items.findIndex((i) => i.name === itemName));
   const item = items[idx];
   const trad = item.cells[tradName] ? tradName : data.traditions.find((t) => item.cells[t]);
@@ -367,4 +404,5 @@ async function route() {
 }
 
 window.addEventListener("hashchange", route);
+renderToday();
 route();

@@ -1,3 +1,18 @@
+/* גופנים מקומיים (בלי פנייה לגוגל). הקבצים בתיקייה fonts, ראו README.
+   אם קובץ חסר, הדפדפן משתמש בגופן הגיבוי שמוגדר ב---text-font / --ui-font. */
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("../fonts/frank-ruhl-libre.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Assistant";
+  src: url("../fonts/assistant.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
   --bg: #faf7f2;
   --paper: #ffffff;
@@ -29,10 +44,20 @@ a { color: var(--accent); }
 .site-header { background: var(--paper); border-bottom: 1px solid var(--line); padding-top: 20px; }
 .site-title { font-family: var(--text-font); font-weight: 700; font-size: 2.15rem; margin: 0; line-height: 1.25; }
 .site-sub { margin: 6px 0 14px; color: var(--muted); font-size: 1.25rem; }
-.about-title { margin: 0 0 2px; font-size: .9rem; font-weight: 700; color: var(--ink); }
-.about-links { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
+.about { margin: 0 0 14px; }
+.about-title { display: list-item; width: fit-content; font-size: .9rem; font-weight: 700; color: var(--ink); cursor: pointer; padding: 2px 0; }
+.about-title::marker { color: var(--accent); }
+.about[open] .about-title { margin-bottom: 4px; }
+.about-links { margin: 0; padding: 0 1.1em 0 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
 .about-links a { text-decoration: none; }
 .about-links a::before { content: "◂ "; color: var(--muted); }
+.today {
+  margin: 0 0 12px; padding: 8px 12px; background: var(--accent-soft); border-radius: 8px;
+  font-size: .95rem; display: flex; flex-wrap: wrap; gap: 4px 14px;
+}
+.today:empty { display: none; }
+.today strong { font-family: var(--text-font); font-size: 1.1rem; }
+.today a { font-weight: 600; text-decoration: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; }
 .tabs a {
   padding: 10px 14px; text-decoration: none; color: var(--muted); font-weight: 600;
