@@ -1,7 +1,11 @@
+import { inject } from '@vercel/analytics';
 import { heb } from "./hebrew.js";
 import { getText, getMidrashLinks, sefariaPageUrl } from "./sefaria.js";
 import { linkVerses } from "./midrash-match.js";
 import { getCalendar, hebrewDate, gregorianDate, todayISO, hebrewDay } from "./calendar.js";
+
+// Initialize Vercel Analytics
+inject();
 
 // ---------- עזרים ----------
 function h(tag, attrs = {}, ...children) {
