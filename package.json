@@ -1,0 +1,16 @@
+{
+  "name": "tehillim-parasha",
+  "version": "1.0.0",
+  "description": "מזמורי תהילים לפי פרשות השבוע ומועדים עם מדרש שוחר טוב",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "build": "echo 'Static site - no build needed'"
+  },
+  "keywords": ["tehillim", "parasha", "hebrew"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
